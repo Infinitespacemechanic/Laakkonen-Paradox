@@ -4,6 +4,11 @@
 
 A constructive mathematical and physical framework that rejects absolute zero within physical bounds. Every measure holds at **1** until an exact value is known.
 
+The Lean development models these physical claims as assumptions, not as consequences
+about arbitrary mass functions or evidence about nature. In particular,
+`MassModel.center_hold` requires `M 0 ≥ 1` for the model's `mass` function; it is
+not a global axiom. A constant-one model shows the assumption is satisfiable.
+
 ![Original Diagram](assets/Laakkonen_Paradox_Original.jpg)
 *Original graph-paper diagram — eye cross-section from center outward*
 
@@ -60,39 +65,42 @@ structure LaakReal where
 - **Add:** `a ⊕ b = a + b - 1` → `1 ⊕ a = a` — 1 is additive identity
 - **Mul:** `a ⊗ b = a * b` → `1 ⊗ a = a` — 1 is multiplicative identity
 - **Sub (bounded):** `a ⊖ b = max(1, a - b + 1)` — saturates at 1, never below
-- **No zero:** `¬ ∃ z : LaakReal, z.val = 0` — proven by Lean kernel
+- **No zero value:** `¬ ∃ z : LaakReal, z.val = 0` — proven by Lean kernel
 
-### Bounded Derivative
+Both operations are associative and commutative, but multiplication is **not**
+distributive over shifted addition: `2 ⊗ (1 ⊕ 1) = 2`, while
+`(2 ⊗ 1) ⊕ (2 ⊗ 1) = 3`. Thus these operations do not form a ring.
+The absence of a value equal to real zero alone would not establish this.
 
-If mass shell expands into dry space:
+### Bounded subtraction and excess
 
-```
-If M(r) → 1 then dM/dr → 0
-```
-
-Field flattens asymptotically, never slices through 1. Calculus on `excess = M - 1 ≥ 0`.
+For a field assumed to stay at least 1, `excess = M - 1 ≥ 0`. If such a
+field converges, its limit is at least 1. Convergence of a function to 1 does
+not by itself imply that its derivative tends to zero.
 
 - `a ⊖ a = 1` not 0 — perfect balance collapses to locked rest-state
-- `(a ⊖ b).val ≠ 0` — no differential step can be zero
+- `(a ⊖ b).val ≠ 0` — the bounded subtraction value is not real zero;
+  this is not a theorem about derivatives
 
 ## Lean 4 Formalization
 
-All green build:
+Build with Lean and Mathlib v4.8.0:
 
 ```bash
-lake update
 lake build
 ```
 
-Main file: `src/LaakkonenParadox.lean`
+Main file: `LaakkonenParadox.lean`. Its `#print axioms` commands report the
+standard Lean axioms used by representative results, with no custom `center_hold`
+axiom.
 
 Proven theorems:
-- `inner_iron_holds`
 - `label_not_state`
 - `dry_space_never_zero`
 - `dry_space_limit_lower_bound`
 - `LaakReal.add_assoc`, `add_comm`, `add_one`
 - `LaakReal.mul_assoc`, `mul_comm`, `mul_one`
+- `LaakReal.mul_not_distributive`
 - `LaakReal.no_zero_exists`
 - `LaakReal.sub_self`
 - `LaakReal.derivative_step_never_zero`
@@ -101,11 +109,10 @@ Proven theorems:
 
 ```
 laakkonen-paradox/
-├── src/
-│   └── LaakkonenParadox.lean  # Full framework
-├── assets/
-│   ├── Laakkonen_Paradox_Original.jpg
-│   └── Mass_Field_Curve.png
+├── LaakkonenParadox.lean  # Full framework
+├── Basic.lean, Calculus.lean  # Compatibility imports
+├── Laakkonen_Paradox_Original.jpg
+├── Mass_Field_Curve.png
 ├── lakefile.lean
 ├── lean-toolchain
 └── README.md
