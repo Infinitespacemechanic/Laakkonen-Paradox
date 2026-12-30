@@ -44,7 +44,11 @@ $$\text{No Zero} \rightarrow \text{Greater Than Zero} \rightarrow \text{System H
 
 \section{Formal Type-Theoretic Foundations in Lean 4}
 
-\subsection{Construction of the Non-Zero Field (LaakReal)}
+The physical descriptions above are modeling proposals, not consequences of
+the Lean proofs. A \texttt{MassModel} explicitly assumes that its mass function
+is at least $1$ at the center; this is not asserted for arbitrary functions.
+
+\subsection{Construction of LaakReal}
 \begin{verbatim}
 @[ext]
 structure LaakReal where
@@ -59,9 +63,13 @@ theorem LaakReal.no_zero_exists : ¬ ∃ (z : LaakReal), z.val = 0
 
 \subsection{Translation Algebras}
 Shifted Addition: $a \oplus b = a+b-1$, Multiplication: $a \otimes b = a\cdot b$, where $1$ is identity.
+Multiplication is not distributive over shifted addition: $2\otimes(1\oplus1)=2$,
+but $(2\otimes1)\oplus(2\otimes1)=3$. These operations do not form a ring.
 
-\subsection{Bounded Saturated Calculus}
-If $M(r) \to 1$ then $dM/dr \to 0$. Field flattens asymptotically.
+\subsection{Bounded Subtraction and Excess}
+If $M(r)\geq1$ everywhere, then $M(r)-1\geq0$, and any finite limit is at least $1$.
+Convergence of $M$ to $1$ alone does not imply that its derivative tends to $0$.
+The following subtraction result is not a theorem about derivatives.
 
 \begin{verbatim}
 def LaakReal.sub (a b : LaakReal) : LaakReal where

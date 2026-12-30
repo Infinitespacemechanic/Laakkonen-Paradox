@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Topology.Instances.Real
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Laakkonen's Paradox — Holding 1 Until Exact
@@ -19,12 +21,24 @@ because it has found the illusion of rest • holding 1 until exact — no zero 
 - dry space (space is dry): Near-Vacuum • Mass >0 • No Matter Exchange
 
 Key Takeaway: NO ZERO — GREATER THAN ZERO — THE SYSTEM HOLDS AT 1 UNTIL EXACT
+
+These are modeling principles, not claims about arbitrary mass functions.
+The formal results below require the corresponding model assumptions.
 -/
 
--- Section 1-5: Core Axioms
+-- Section 1-5: Model assumptions
 def MyMassLock (M : ℝ → ℝ) (r : ℝ) : Prop := M r ≥ 1
 
-axiom center_hold : ∀ (M : ℝ → ℝ), MyMassLock M 0
+structure MassModel where
+  mass : ℝ → ℝ
+  center_hold : MyMassLock mass 0
+
+def unitMassModel : MassModel where
+  mass := fun _ => 1
+  center_hold := by norm_num [MyMassLock]
+
+theorem zero_mass_not_center_hold : ¬ MyMassLock (fun _ => 0) 0 := by
+  norm_num [MyMassLock]
 
 @[ext]
 structure Center where
@@ -53,7 +67,7 @@ theorem dry_space_never_zero (M : ℝ → ℝ) (h : dry_space_hold M) (r : ℝ) 
 theorem dry_space_limit_lower_bound (M : ℝ → ℝ) (h : dry_space_hold M) (L : ℝ)
   (hlim : Filter.Tendsto M Filter.atTop (nhds L)) : L ≥ 1 := by
   have : ∀ r, M r ≥ 1 := h
-  exact (isClosed_Ici (a := (1 : ℝ))).mem_of_tendsto hlim (Filter.Eventually.of_forall this)
+  exact (isClosed_Ici (a := (1 : ℝ))).mem_of_tendsto hlim (Filter.eventually_of_forall this)
 
 -- Section 6: Label vs State — Resolution of Conflation Paradox
 theorem label_not_state (c : Center) (_h : c.coordinate_index = 0) : c.material_state ≠ 0 := by
@@ -79,11 +93,11 @@ def LaakReal.mul (a b : LaakReal) : LaakReal where
 instance : Mul LaakReal where mul := LaakReal.mul
 
 -- Bounded subtraction: holds at 1
-def LaakReal.sub (a b : LaakReal) : LaakReal where
+noncomputable def LaakReal.sub (a b : LaakReal) : LaakReal where
   val := if a.val - b.val + 1 ≥ 1 then a.val - b.val + 1 else 1
   prop := by split_ifs <;> linarith
 
-instance : Sub LaakReal where sub := LaakReal.sub
+noncomputable instance : Sub LaakReal where sub := LaakReal.sub
 
 instance : LE LaakReal where le a b := a.val ≤ b.val
 instance : LT LaakReal where lt a b := a.val < b.val
@@ -106,6 +120,14 @@ theorem LaakReal.mul_comm (a b : LaakReal) : a * b = b * a := by
 theorem LaakReal.mul_one (a : LaakReal) : LaakReal.one * a = a := by
   ext; show LaakReal.one.val * a.val = a.val; simp [LaakReal.one]
 
+theorem LaakReal.mul_not_distributive :
+    ¬ ∀ a b c : LaakReal, a * (b + c) = a * b + a * c := by
+  intro h
+  let two : LaakReal := ⟨2, by norm_num⟩
+  have hval := congrArg LaakReal.val (h two LaakReal.one LaakReal.one)
+  change (2 : ℝ) * (1 + 1 - 1) = 2 * 1 + 2 * 1 - 1 at hval
+  norm_num at hval
+
 theorem LaakReal.no_zero_exists : ¬ ∃ (z : LaakReal), z.val = 0 := by
   intro ⟨z, _⟩; have := z.prop; linarith
 
@@ -119,7 +141,7 @@ theorem LaakReal.sub_self (a : LaakReal) : a - a = LaakReal.one := by
 theorem LaakReal.derivative_step_never_zero (a b : LaakReal) : (a - b).val ≠ 0 := by
   have := (a - b).prop; linarith
 
--- Bounded derivative: If M(r) → 1 then dM/dr → 0
+-- Excess above the lower bound
 def excess (M : ℝ → ℝ) (r : ℝ) : ℝ := M r - 1
 
 theorem excess_nonneg_of_hold (M : ℝ → ℝ) (h : dry_space_hold M) (r : ℝ) : excess M r ≥ 0 := by
@@ -127,3 +149,11 @@ theorem excess_nonneg_of_hold (M : ℝ → ℝ) (h : dry_space_hold M) (r : ℝ)
 
 def field_to_Laak (M : ℝ → ℝ) (hM : dry_space_hold M) (r : ℝ) : LaakReal where
   val := M r; prop := hM r
+
+#print axioms MassModel.center_hold
+#print axioms zero_mass_not_center_hold
+#print axioms dry_space_limit_lower_bound
+#print axioms LaakReal.add_one
+#print axioms LaakReal.mul_one
+#print axioms LaakReal.mul_not_distributive
+#print axioms LaakReal.no_zero_exists

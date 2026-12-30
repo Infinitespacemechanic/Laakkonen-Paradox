@@ -32,6 +32,10 @@ No Zero → Greater Than Zero → Holds at 1 Until Exact
 
 ## 4. Formal Type-Theoretic Foundations in Lean 4
 
+The physical descriptions above are modeling proposals, not consequences of
+the Lean proofs. `MassModel` explicitly assumes its mass function is at least
+1 at the center; this is not asserted for arbitrary functions.
+
 ### 4.1 LaakReal
 structure LaakReal where val: ℝ, prop: val ≥1
 theorem no_zero_exists: ¬∃z, z.val=0
@@ -39,10 +43,14 @@ theorem no_zero_exists: ¬∃z, z.val=0
 ### 4.2 Translation Algebras
 Add: a+b-1, Mul: a*b, both with 1 as identity
 
-## 5. Bounded Saturated Calculus
-If M(r)→1 then dM/dr→0
+These operations are not distributive: 2 × (1 ⊕ 1) = 2, whereas
+(2 × 1) ⊕ (2 × 1) = 3. They do not form a ring.
+
+## 5. Bounded Subtraction and Excess
+If M(r) ≥ 1 everywhere, then M(r) - 1 ≥ 0; a finite limit of M is at least 1.
+Convergence of M to 1 does not by itself imply that its derivative tends to 0.
 sub_self: a-a = 1, not 0
-derivative_step_never_zero: (a-b).val ≠0
+derivative_step_never_zero: (a-b).val ≠0 (a bounded subtraction result, not a derivative theorem)
 
 ## 6. Conclusion
 System holds at 1 until exact — protected from null singularities.
